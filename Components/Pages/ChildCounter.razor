@@ -1,0 +1,30 @@
+<h3>Child Counter</h3>
+
+<p>Count received from parent: @Count</p>
+<p>Child's own count: @childCount</p>
+
+<button class="btn btn-success" @onclick="IncrementChild">Increment Child</button>
+<button class="btn btn-warning" @onclick="NotifyParent">Notify Parent</button>
+
+@code {
+    // Parameter - receives data FROM parent
+    [Parameter]
+    public int Count { get; set; }
+
+    // EventCallback - sends events TO parent
+    [Parameter]
+    public EventCallback OnChildClicked { get; set; }
+
+    private int childCount = 0;
+
+    private void IncrementChild()
+    {
+        childCount++;
+    }
+
+    private async Task NotifyParent()
+    {
+        // Invoke the parent's callback
+        await OnChildClicked.InvokeAsync();
+    }
+}

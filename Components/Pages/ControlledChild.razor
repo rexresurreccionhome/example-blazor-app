@@ -1,0 +1,29 @@
+<div class="card">
+    <div class="card-body">
+        <h4>Controlled Child</h4>
+        <p>Count: @count</p>
+        <button class="btn btn-secondary" @onclick="Increment">Increment (from child)</button>
+    </div>
+</div>
+
+@code {
+    private int count = 0;
+
+    // Public methods that parent can call
+    public void Reset()
+    {
+        count = 0;
+        StateHasChanged(); // Force re-render
+    }
+
+    public void Increment()
+    {
+        count++;
+        StateHasChanged(); // Force re-render
+    }
+
+    public int GetCurrentCount()
+    {
+        return count;
+    }
+}

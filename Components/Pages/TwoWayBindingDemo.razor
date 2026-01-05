@@ -1,0 +1,33 @@
+@page "/two-way-binding-demo"
+@rendermode InteractiveServer
+
+<PageTitle>Two-Way Binding Demo</PageTitle>
+
+<h1>Two-Way Binding Pattern</h1>
+
+<div class="alert alert-secondary">
+    <strong>Parent's value:</strong> @searchText
+</div>
+
+<!-- @bind-Value creates two-way binding -->
+<SearchBox @bind-Value="searchText" Placeholder="Type to search..." />
+
+<div class="mt-3">
+    <button class="btn btn-warning" @onclick="ClearSearch">Clear from Parent</button>
+</div>
+
+@if (!string.IsNullOrEmpty(searchText))
+{
+    <div class="alert alert-success mt-3">
+        Searching for: <strong>@searchText</strong>
+    </div>
+}
+
+@code {
+    private string searchText = "";
+
+    private void ClearSearch()
+    {
+        searchText = "";
+    }
+}

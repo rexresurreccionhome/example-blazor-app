@@ -1,0 +1,366 @@
+@page "/browser-storage"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Browser Storage Demo</PageTitle>
+
+<h1>Browser Storage Demo</h1>
+
+<p>This demo shows how to use localStorage and sessionStorage in Blazor through JavaScript interop.</p>
+
+@if (storageModule == null)
+{
+    <div class="alert alert-warning">
+        <strong>Loading...</strong> JavaScript module is being initialized.
+    </div>
+}
+else
+{
+    <div class="alert alert-success">
+        <strong>Ready!</strong> Storage module loaded successfully.
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>LocalStorage</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Key:</label>
+                    <input @bind="localKey" @bind:event="oninput" class="form-control" placeholder="Enter key" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Value:</label>
+                    <input @bind="localValue" @bind:event="oninput" class="form-control" placeholder="Enter value" />
+                </div>
+                <div class="mb-3">
+                    <button @onclick="SetLocalStorage" class="btn btn-primary me-2">Set</button>
+                    <button @onclick="GetLocalStorage" class="btn btn-success me-2">Get</button>
+                    <button @onclick="RemoveLocalStorage" class="btn btn-warning me-2">Remove</button>
+                    <button @onclick="ClearLocalStorage" class="btn btn-danger">Clear All</button>
+                </div>
+                @if (!string.IsNullOrEmpty(localResult))
+                {
+                    <div class="alert alert-info">
+                        <strong>Result:</strong> @localResult
+                    </div>
+                }
+                @if (localKeys.Any())
+                {
+                    <div class="mt-3">
+                        <h5>Stored Keys:</h5>
+                        <ul>
+                            @foreach (var key in localKeys)
+                            {
+                                <li>@key</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>SessionStorage</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Key:</label>
+                    <input @bind="sessionKey" @bind:event="oninput" class="form-control" placeholder="Enter key" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Value:</label>
+                    <input @bind="sessionValue" @bind:event="oninput" class="form-control" placeholder="Enter value" />
+                </div>
+                <div class="mb-3">
+                    <button @onclick="SetSessionStorage" class="btn btn-primary me-2">Set</button>
+                    <button @onclick="GetSessionStorage" class="btn btn-success me-2">Get</button>
+                    <button @onclick="RemoveSessionStorage" class="btn btn-warning me-2">Remove</button>
+                    <button @onclick="ClearSessionStorage" class="btn btn-danger">Clear All</button>
+                </div>
+                @if (!string.IsNullOrEmpty(sessionResult))
+                {
+                    <div class="alert alert-info">
+                        <strong>Result:</strong> @sessionResult
+                    </div>
+                }
+                @if (sessionKeys.Any())
+                {
+                    <div class="mt-3">
+                        <h5>Stored Keys:</h5>
+                        <ul>
+                            @foreach (var key in sessionKeys)
+                            {
+                                <li>@key</li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-warning mt-3">
+    <strong>Note:</strong> LocalStorage persists even after closing the browser, while SessionStorage is cleared when the browser tab is closed.
+</div>
+
+@code {
+    private IJSObjectReference? storageModule;
+
+    private string localKey = "";
+    private string localValue = "";
+    private string localResult = "";
+    private List<string> localKeys = new();
+
+    private string sessionKey = "";
+    private string sessionValue = "";
+    private string sessionResult = "";
+    private List<string> sessionKeys = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                Console.WriteLine("Attempting to load storage module...");
+                storageModule = await JS.InvokeAsync<IJSObjectReference>("import", "/js/storage.js");
+                Console.WriteLine("Storage module loaded successfully!");
+                await RefreshKeys();
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading module: {ex.Message}");
+                localResult = $"Failed to load storage module: {ex.Message}";
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task SetLocalStorage()
+    {
+        if (string.IsNullOrWhiteSpace(localKey))
+        {
+            localResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            localResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("setLocalItem", localKey, localValue);
+            localResult = $"Set '{localKey}' = '{localValue}'";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            localResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task GetLocalStorage()
+    {
+        if (string.IsNullOrWhiteSpace(localKey))
+        {
+            localResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            localResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            var value = await storageModule.InvokeAsync<string>("getLocalItem", localKey);
+            localResult = value != null ? $"Value: {value}" : "Key not found";
+        }
+        catch (Exception ex)
+        {
+            localResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task RemoveLocalStorage()
+    {
+        if (string.IsNullOrWhiteSpace(localKey))
+        {
+            localResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            localResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("removeLocalItem", localKey);
+            localResult = $"Removed '{localKey}'";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            localResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task ClearLocalStorage()
+    {
+        if (storageModule == null)
+        {
+            localResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("clearLocalStorage");
+            localResult = "Cleared all localStorage";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            localResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task SetSessionStorage()
+    {
+        if (string.IsNullOrWhiteSpace(sessionKey))
+        {
+            sessionResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            sessionResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("setSessionItem", sessionKey, sessionValue);
+            sessionResult = $"Set '{sessionKey}' = '{sessionValue}'";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            sessionResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task GetSessionStorage()
+    {
+        if (string.IsNullOrWhiteSpace(sessionKey))
+        {
+            sessionResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            sessionResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            var value = await storageModule.InvokeAsync<string>("getSessionItem", sessionKey);
+            sessionResult = value != null ? $"Value: {value}" : "Key not found";
+        }
+        catch (Exception ex)
+        {
+            sessionResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task RemoveSessionStorage()
+    {
+        if (string.IsNullOrWhiteSpace(sessionKey))
+        {
+            sessionResult = "Please enter a key";
+            return;
+        }
+
+        if (storageModule == null)
+        {
+            sessionResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("removeSessionItem", sessionKey);
+            sessionResult = $"Removed '{sessionKey}'";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            sessionResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task ClearSessionStorage()
+    {
+        if (storageModule == null)
+        {
+            sessionResult = "Storage module not loaded yet";
+            return;
+        }
+
+        try
+        {
+            await storageModule.InvokeVoidAsync("clearSessionStorage");
+            sessionResult = "Cleared all sessionStorage";
+            await RefreshKeys();
+        }
+        catch (Exception ex)
+        {
+            sessionResult = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task RefreshKeys()
+    {
+        if (storageModule != null)
+        {
+            try
+            {
+                localKeys = await storageModule.InvokeAsync<List<string>>("getAllLocalKeys");
+                sessionKeys = await storageModule.InvokeAsync<List<string>>("getAllSessionKeys");
+            }
+            catch
+            {
+                // Silently fail - keys will remain empty
+            }
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (storageModule is not null)
+        {
+            await storageModule.DisposeAsync();
+        }
+    }
+}

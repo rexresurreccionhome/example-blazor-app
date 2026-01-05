@@ -1,0 +1,208 @@
+@page "/storage-cookies-summary"
+
+<PageTitle>Storage & Cookies Summary</PageTitle>
+
+<h1>Browser Storage & Cookies in Blazor</h1>
+
+<p class="lead">A comprehensive guide to implementing browser storage and cookies in Blazor applications.</p>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h2>Overview</h2>
+            </div>
+            <div class="card-body">
+                <p>In traditional JavaScript SPAs, developers commonly use browser storage (localStorage/sessionStorage) and cookies to persist data. Blazor applications can access these same browser APIs through <strong>JavaScript Interop</strong>.</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h2>✅ Recommended Approach: JavaScript Interop</h2>
+            </div>
+            <div class="card-body">
+                <p class="fw-bold">This is the MOST COMMON and industry-standard approach used in production Blazor applications.</p>
+                
+                <h4 class="mt-3">Why JavaScript Interop is Best:</h4>
+                <ul>
+                    <li><strong>Universal Compatibility</strong> - Works with all Blazor hosting models (Server, WebAssembly, and Auto/hybrid)</li>
+                    <li><strong>Direct Browser API Access</strong> - No framework limitations, full control over storage APIs</li>
+                    <li><strong>Industry Standard</strong> - Most popular in production applications and Microsoft documentation</li>
+                    <li><strong>Better Performance</strong> - Direct access without serialization overhead for simple operations</li>
+                    <li><strong>Flexibility</strong> - Can handle complex scenarios and custom storage logic</li>
+                    <li><strong>Community Support</strong> - Widely used in open-source projects and enterprise applications</li>
+                </ul>
+
+                <h4 class="mt-3">Implementation Pattern:</h4>
+                <div class="bg-light p-3 rounded">
+                    <pre><code>// 1. Create JavaScript module (e.g., storage.js)
+export function setItem(key, value) {
+    localStorage.setItem(key, value);
+}
+
+// 2. Use in Blazor component
+@@inject IJSRuntime JS
+@@implements IAsyncDisposable
+
+@@code {
+    private IJSObjectReference? module;
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync&lt;IJSObjectReference&gt;(
+                "import", "./js/storage.js");
+        }
+    }
+    
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+            await module.DisposeAsync();
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-warning">
+                <h2>Alternative Approaches (Less Common)</h2>
+            </div>
+            <div class="card-body">
+                <h4>1. ProtectedBrowserStorage (Blazor Server Only)</h4>
+                <div class="alert alert-danger">
+                    <strong>❌ Limited Use Case</strong>
+                </div>
+                <ul>
+                    <li>❌ Only works with Blazor Server (not WebAssembly or Auto)</li>
+                    <li>❌ Limited adoption due to hosting restriction</li>
+                    <li>❌ Not portable across different Blazor hosting models</li>
+                    <li>✅ Provides built-in encryption (but you can add encryption to JS interop too)</li>
+                </ul>
+                <p class="text-muted"><em>Rarely used in real-world applications due to compatibility issues.</em></p>
+
+                <h4 class="mt-4">2. Third-Party NuGet Packages (e.g., Blazor.Extensions.Storage)</h4>
+                <div class="alert alert-warning">
+                    <strong>⚠️ Not Recommended</strong>
+                </div>
+                <ul>
+                    <li>❌ Third-party dependency that can become outdated or unmaintained</li>
+                    <li>❌ Adds unnecessary abstraction over simple browser APIs</li>
+                    <li>❌ Additional package weight and potential security concerns</li>
+                    <li>✅ Provides C# API without writing JavaScript</li>
+                </ul>
+                <p class="text-muted"><em>Less common than raw JS interop in professional applications.</em></p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h2>Storage Options Comparison</h2>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>localStorage</th>
+                            <th>sessionStorage</th>
+                            <th>Cookies</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Persistence</strong></td>
+                            <td>Until manually cleared</td>
+                            <td>Until tab/browser closes</td>
+                            <td>Until expiration date</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Storage Limit</strong></td>
+                            <td>~5-10 MB</td>
+                            <td>~5-10 MB</td>
+                            <td>~4 KB per cookie</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sent to Server</strong></td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td>Yes (with every request)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scope</strong></td>
+                            <td>All tabs, same origin</td>
+                            <td>Single tab only</td>
+                            <td>Domain/path specific</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Best For</strong></td>
+                            <td>User preferences, app state</td>
+                            <td>Temporary session data</td>
+                            <td>Authentication, tracking</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-secondary text-white">
+                <h2>Best Practices</h2>
+            </div>
+            <div class="card-body">
+                <h4>For JavaScript Interop:</h4>
+                <ul>
+                    <li>✅ Always use module import pattern (<code>import</code>) instead of global functions</li>
+                    <li>✅ Implement <code>IAsyncDisposable</code> and properly dispose modules</li>
+                    <li>✅ Only call JS interop in <code>OnAfterRenderAsync</code> (never in <code>OnInitialized</code>)</li>
+                    <li>✅ Handle null checks and potential JS exceptions</li>
+                    <li>✅ Store complex objects as JSON strings</li>
+                </ul>
+
+                <h4 class="mt-3">Security Considerations:</h4>
+                <ul>
+                    <li>⚠️ Never store sensitive data (passwords, tokens) in localStorage/sessionStorage</li>
+                    <li>⚠️ Be aware of XSS vulnerabilities - sanitize data before storing</li>
+                    <li>⚠️ Use <code>HttpOnly</code> and <code>Secure</code> flags for sensitive cookies</li>
+                    <li>⚠️ Implement encryption for sensitive data if necessary</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header bg-dark text-white">
+                <h2>Where You'll See These Patterns</h2>
+            </div>
+            <div class="card-body">
+                <p><strong>JavaScript Interop is used in:</strong></p>
+                <ul>
+                    <li>Microsoft official documentation and samples</li>
+                    <li>Production Blazor applications</li>
+                    <li>Open-source Blazor projects on GitHub</li>
+                    <li>Enterprise applications</li>
+                    <li>Blazor component libraries (MudBlazor, Radzen, etc.)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2>Try the Demos</h2>
+            </div>
+            <div class="card-body">
+                <p>Explore the interactive demos to see JavaScript Interop in action:</p>
+                <div class="d-flex gap-2">
+                    <a href="/browser-storage" class="btn btn-primary">
+                        <span class="bi bi-database-fill"></span> Browser Storage Demo
+                    </a>
+                    <a href="/cookies" class="btn btn-success">
+                        <span class="bi bi-cookie"></span> Cookies Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

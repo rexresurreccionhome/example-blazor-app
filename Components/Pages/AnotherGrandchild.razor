@@ -1,0 +1,11 @@
+<div class="card mb-2" style="background-color: @(Theme == "Dark" ? "#333" : "#f8f9fa"); color: @(Theme == "Dark" ? "white" : "black")">
+    <div class="card-body">
+        <h5>Another Grandchild</h5>
+        <p>This component also gets the theme: <strong>@Theme</strong></p>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter(Name = "Theme")]
+    public string? Theme { get; set; }
+}

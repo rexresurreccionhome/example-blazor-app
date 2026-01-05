@@ -1,0 +1,221 @@
+@page "/cookies"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Cookies Demo</PageTitle>
+
+<h1>Cookies Demo</h1>
+
+<p>This demo shows how to manage browser cookies in Blazor through JavaScript interop.</p>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>Cookie Operations</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Cookie Name:</label>
+                    <input @bind="cookieName" class="form-control" placeholder="Enter cookie name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cookie Value:</label>
+                    <input @bind="cookieValue" class="form-control" placeholder="Enter cookie value" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Expiration (days):</label>
+                    <input @bind="expirationDays" type="number" class="form-control" placeholder="Enter days until expiration" />
+                </div>
+                <div class="mb-3">
+                    <button @onclick="SetCookie" class="btn btn-primary me-2">Set Cookie</button>
+                    <button @onclick="GetCookie" class="btn btn-success me-2">Get Cookie</button>
+                    <button @onclick="DeleteCookie" class="btn btn-warning me-2">Delete Cookie</button>
+                    <button @onclick="GetAllCookies" class="btn btn-info">Show All Cookies</button>
+                </div>
+                @if (!string.IsNullOrEmpty(result))
+                {
+                    <div class="alert alert-info">
+                        <strong>Result:</strong> @result
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (allCookies.Any())
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3>All Cookies</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Value</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var cookie in allCookies)
+                            {
+                                <tr>
+                                    <td><code>@cookie.Key</code></td>
+                                    <td>@cookie.Value</td>
+                                    <td>
+                                        <button @onclick="() => DeleteSpecificCookie(cookie.Key)" class="btn btn-sm btn-danger">Delete</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header">
+                <h3>Quick Examples</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <button @onclick="SetUserPreference" class="btn btn-outline-primary me-2">Set User Theme (Dark)</button>
+                    <button @onclick="SetSessionId" class="btn btn-outline-primary me-2">Set Session ID</button>
+                    <button @onclick="SetRememberMe" class="btn btn-outline-primary">Set Remember Me (30 days)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>About Cookies</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Cookies</strong> are small pieces of data stored in the browser.</p>
+                
+                <h5 class="mt-3">Common Uses:</h5>
+                <ul>
+                    <li>Session management</li>
+                    <li>User preferences</li>
+                    <li>Authentication tokens</li>
+                    <li>Tracking & analytics</li>
+                </ul>
+
+                <h5 class="mt-3">Important Notes:</h5>
+                <ul>
+                    <li>Limited to ~4KB per cookie</li>
+                    <li>Sent with every HTTP request</li>
+                    <li>Can have expiration dates</li>
+                    <li>Domain and path specific</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IJSObjectReference? cookiesModule;
+
+    private string cookieName = "";
+    private string cookieValue = "";
+    private int expirationDays = 7;
+    private string result = "";
+    private Dictionary<string, string> allCookies = new();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            cookiesModule = await JS.InvokeAsync<IJSObjectReference>("import", "/js/cookies.js");
+            await GetAllCookies();
+            StateHasChanged();
+        }
+    }
+
+    private async Task SetCookie()
+    {
+        if (string.IsNullOrWhiteSpace(cookieName))
+        {
+            result = "Please enter a cookie name";
+            return;
+        }
+
+        await cookiesModule!.InvokeVoidAsync("setCookie", cookieName, cookieValue, expirationDays);
+        result = $"Cookie '{cookieName}' set with value '{cookieValue}' (expires in {expirationDays} days)";
+        await GetAllCookies();
+    }
+
+    private async Task GetCookie()
+    {
+        if (string.IsNullOrWhiteSpace(cookieName))
+        {
+            result = "Please enter a cookie name";
+            return;
+        }
+
+        var value = await cookiesModule!.InvokeAsync<string>("getCookie", cookieName);
+        result = !string.IsNullOrEmpty(value) ? $"Cookie value: {value}" : "Cookie not found";
+    }
+
+    private async Task DeleteCookie()
+    {
+        if (string.IsNullOrWhiteSpace(cookieName))
+        {
+            result = "Please enter a cookie name";
+            return;
+        }
+
+        await cookiesModule!.InvokeVoidAsync("deleteCookie", cookieName);
+        result = $"Cookie '{cookieName}' deleted";
+        await GetAllCookies();
+    }
+
+    private async Task DeleteSpecificCookie(string name)
+    {
+        await cookiesModule!.InvokeVoidAsync("deleteCookie", name);
+        result = $"Cookie '{name}' deleted";
+        await GetAllCookies();
+    }
+
+    private async Task GetAllCookies()
+    {
+        if (cookiesModule != null)
+        {
+            allCookies = await cookiesModule.InvokeAsync<Dictionary<string, string>>("getAllCookies");
+        }
+    }
+
+    private async Task SetUserPreference()
+    {
+        await cookiesModule!.InvokeVoidAsync("setCookie", "userTheme", "dark", 365);
+        result = "User theme preference set to 'dark' (1 year)";
+        await GetAllCookies();
+    }
+
+    private async Task SetSessionId()
+    {
+        var sessionId = Guid.NewGuid().ToString();
+        await cookiesModule!.InvokeVoidAsync("setCookie", "sessionId", sessionId, 1);
+        result = $"Session ID set: {sessionId} (1 day)";
+        await GetAllCookies();
+    }
+
+    private async Task SetRememberMe()
+    {
+        await cookiesModule!.InvokeVoidAsync("setCookie", "rememberMe", "true", 30);
+        result = "Remember me cookie set (30 days)";
+        await GetAllCookies();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (cookiesModule is not null)
+        {
+            await cookiesModule.DisposeAsync();
+        }
+    }
+}

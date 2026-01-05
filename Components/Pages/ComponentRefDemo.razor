@@ -1,0 +1,45 @@
+@page "/component-ref-demo"
+@rendermode InteractiveServer
+
+<PageTitle>Component Reference Demo</PageTitle>
+
+<h1>Component Reference Pattern</h1>
+
+<p>Parent can call methods on child component using @("@ref")</p>
+
+<!-- Reference to child component -->
+<ControlledChild @ref="childRef" />
+
+<div class="mt-3">
+    <button class="btn btn-primary" @onclick="ResetChildFromParent">Reset Child from Parent</button>
+    <button class="btn btn-success" @onclick="IncrementChildFromParent">Increment Child from Parent</button>
+    <button class="btn btn-info" @onclick="GetChildValue">Get Child Value</button>
+</div>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info mt-3">@message</div>
+}
+
+@code {
+    private ControlledChild? childRef;
+    private string message = "";
+
+    private void ResetChildFromParent()
+    {
+        childRef?.Reset();
+        message = "Child was reset from parent!";
+    }
+
+    private void IncrementChildFromParent()
+    {
+        childRef?.Increment();
+        message = "Child was incremented from parent!";
+    }
+
+    private void GetChildValue()
+    {
+        var value = childRef?.GetCurrentCount() ?? 0;
+        message = $"Child's current count is: {value}";
+    }
+}

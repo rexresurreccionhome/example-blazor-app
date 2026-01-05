@@ -1,0 +1,29 @@
+<div class="input-group mb-3">
+    <span class="input-group-text">🔍</span>
+    <input type="text" 
+           class="form-control" 
+           placeholder="@Placeholder"
+           value="@Value"
+           @oninput="OnInputChanged" />
+</div>
+
+@code {
+    // The value parameter
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    // The change callback (must be named {ParameterName}Changed)
+    // This is automatically set by Blazor when using @bind-Value syntax in the parent component
+    // e.g., <SearchBox @bind-Value="searchText" /> creates both Value and ValueChanged bindings
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Search...";
+
+    private async Task OnInputChanged(ChangeEventArgs e)
+    {
+        // Update and notify parent
+        await ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
+    }
+}

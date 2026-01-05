@@ -1,0 +1,41 @@
+@page "/parent-child-demo"
+@rendermode InteractiveServer
+
+<PageTitle>Parent-Child Demo</PageTitle>
+
+<h1>Parent-Child Component Example</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2>Parent Component</h2>
+        <p>Parent count: @parentCount</p>
+        <button class="btn btn-primary" @onclick="IncrementParent">Increment Parent</button>
+        <p class="mt-2"><small>Times child notified parent: @notificationCount</small></p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <!-- Using the child component -->
+        <ChildCounter 
+            Count="@parentCount" 
+            OnChildClicked="@HandleChildNotification" />
+    </div>
+</div>
+
+@code {
+    private int parentCount = 0;
+    private int notificationCount = 0;
+
+    private void IncrementParent()
+    {
+        parentCount++;
+    }
+
+    // This method is called when child triggers the event
+    private void HandleChildNotification()
+    {
+        notificationCount++;
+        parentCount += 10; // Parent can do whatever it wants
+    }
+}

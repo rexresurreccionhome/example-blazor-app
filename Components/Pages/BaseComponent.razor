@@ -1,0 +1,31 @@
+@* Base component that other components can inherit from *@
+
+<div class="base-component">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    // Protected field accessible by derived components
+    protected string baseMessage = "Message from base component";
+
+    // Protected method accessible by derived components
+    protected string GetFormattedTime()
+    {
+        return DateTime.Now.ToString("hh:mm:ss tt");
+    }
+
+    // Protected lifecycle method that derived components can override
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("BaseComponent initialized");
+    }
+
+    // Protected virtual method that derived components can override
+    protected virtual string GetWelcomeMessage()
+    {
+        return "Welcome from Base Component";
+    }
+}

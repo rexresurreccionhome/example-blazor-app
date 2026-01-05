@@ -1,0 +1,413 @@
+@page "/patterns-summary"
+@rendermode InteractiveServer
+
+<PageTitle>Blazor Component Patterns Summary</PageTitle>
+
+<div class="container-fluid">
+    <h1 class="mb-4">Blazor Component Patterns - Complete Guide</h1>
+
+    <!-- Access Modifiers Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h4 mb-0">Access Modifiers in Blazor</h2>
+        </div>
+        <div class="card-body">
+            <p>Access modifiers work the same way as in C# since Blazor components are C# classes.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Common Access Modifiers:</h5>
+                    <ul>
+                        <li><code>private</code> - Default; only accessible within the component</li>
+                        <li><code>public</code> - Accessible from outside; used for Parameters and exposed methods</li>
+                        <li><code>protected</code> - Accessible within component and derived components</li>
+                        <li><code>internal</code> - Accessible within the same assembly</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Key Points:</h5>
+                    <ul>
+                        <li>Event handlers (like <code>@@onclick</code>) can be <code>private</code></li>
+                        <li>Use <code>public</code> for <code>[Parameter]</code> properties</li>
+                        <li>Use <code>public</code> for methods called via <code>@@ref</code></li>
+                        <li><code>private</code> is best for internal state and logic</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-3">
+                <strong>Example:</strong> See the <NavLink href="counter">Counter</NavLink> page for basic usage.
+            </div>
+        </div>
+    </div>
+
+    <!-- Component Patterns Section -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h2 class="h4 mb-0">Component Communication Patterns</h2>
+        </div>
+        <div class="card-body">
+            <p class="lead">Parent-child component relationships are fundamental in Blazor for building modular, reusable UIs.</p>
+
+            <!-- Pattern 1: Parent-Child -->
+            <div class="pattern-section mb-4">
+                <h3 class="h5">
+                    <span class="badge bg-primary">1</span> Parent-Child Pattern
+                </h3>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Use Case:</strong> Direct parent-child data flow and event communication</p>
+                        <p><strong>How it works:</strong></p>
+                        <ul>
+                            <li><strong>Parent → Child:</strong> Use <code>[Parameter]</code> to pass data down</li>
+                            <li><strong>Child → Parent:</strong> Use <code>EventCallback</code> to notify parent</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <code class="text-dark">
+                                [Parameter]<br/>
+                                public int Count {{ get; set; }}<br/><br/>
+                                [Parameter]<br/>
+                                public EventCallback OnClick {{ get; set; }}
+                            </code>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Try it out:</h6>
+                                <NavLink class="btn btn-primary btn-sm w-100" href="parent-child-demo">
+                                    View Demo →
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pattern 2: Cascading Values -->
+            <div class="pattern-section mb-4">
+                <h3 class="h5">
+                    <span class="badge bg-success">2</span> Cascading Values Pattern
+                </h3>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Use Case:</strong> Share data across the entire component tree without passing through every level</p>
+                        <p><strong>How it works:</strong></p>
+                        <ul>
+                            <li>Wrap components in <code>&lt;CascadingValue&gt;</code></li>
+                            <li>Descendants receive via <code>[CascadingParameter]</code></li>
+                            <li>Perfect for app-wide settings (theme, user info, culture)</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <code class="text-dark">
+                                &lt;CascadingValue Value="@@theme"&gt;<br/>
+                                &nbsp;&nbsp;&lt;ChildComponents /&gt;<br/>
+                                &lt;/CascadingValue&gt;<br/><br/>
+                                [CascadingParameter]<br/>
+                                public string? Theme {{ get; set; }}
+                            </code>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Try it out:</h6>
+                                <NavLink class="btn btn-success btn-sm w-100" href="cascading-demo">
+                                    View Demo →
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pattern 3: RenderFragment -->
+            <div class="pattern-section mb-4">
+                <h3 class="h5">
+                    <span class="badge bg-info">3</span> RenderFragment Pattern (Content Projection)
+                </h3>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Use Case:</strong> Reusable layouts where parent components inject custom content</p>
+                        <p><strong>How it works:</strong></p>
+                        <ul>
+                            <li>Child defines <code>RenderFragment</code> parameters</li>
+                            <li>Parent provides content between component tags</li>
+                            <li>Use <code>ChildContent</code> for default slot or named fragments</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <code class="text-dark">
+                                [Parameter]<br/>
+                                public RenderFragment? ChildContent {{ get; set; }}<br/><br/>
+                                &lt;CustomCard Title="Profile"&gt;<br/>
+                                &nbsp;&nbsp;&lt;p&gt;Your content here&lt;/p&gt;<br/>
+                                &lt;/CustomCard&gt;
+                            </code>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Try it out:</h6>
+                                <NavLink class="btn btn-info btn-sm w-100" href="renderfragment-demo">
+                                    View Demo →
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pattern 4: Component Reference -->
+            <div class="pattern-section mb-4">
+                <h3 class="h5">
+                    <span class="badge bg-warning text-dark">4</span> Component Reference Pattern
+                </h3>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Use Case:</strong> Parent needs to call public methods on child component</p>
+                        <p><strong>How it works:</strong></p>
+                        <ul>
+                            <li>Use <code>@@ref</code> to capture component instance</li>
+                            <li>Child exposes <code>public</code> methods</li>
+                            <li>Parent can imperatively call those methods</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <code class="text-dark">
+                                &lt;ChildComponent @@ref="childRef" /&gt;<br/><br/>
+                                @@code {{<br/>
+                                &nbsp;&nbsp;private ChildComponent? childRef;<br/>
+                                &nbsp;&nbsp;childRef?.Reset();<br/>
+                                }}
+                            </code>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Try it out:</h6>
+                                <NavLink class="btn btn-warning btn-sm w-100" href="component-ref-demo">
+                                    View Demo →
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pattern 5: Two-Way Binding -->
+            <div class="pattern-section mb-4">
+                <h3 class="h5">
+                    <span class="badge bg-danger">5</span> Two-Way Binding Pattern
+                </h3>
+                <div class="row">
+                    <div class="col-md-8">
+                        <p><strong>Use Case:</strong> Automatically synchronize values between parent and child</p>
+                        <p><strong>How it works:</strong></p>
+                        <ul>
+                            <li>Child has a parameter and matching <code>EventCallback&lt;T&gt;</code></li>
+                            <li>Callback must be named <code>{ParameterName}Changed</code></li>
+                            <li>Parent uses <code>@@bind-{ParameterName}</code> syntax</li>
+                        </ul>
+                        <div class="bg-light p-3 rounded">
+                            <code class="text-dark">
+                                [Parameter]<br/>
+                                public string Value {{ get; set; }}<br/><br/>
+                                [Parameter]<br/>
+                                public EventCallback&lt;string&gt; ValueChanged {{ get; set; }}<br/><br/>
+                                &lt;SearchBox @@bind-Value="searchText" /&gt;
+                            </code>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Try it out:</h6>
+                                <NavLink class="btn btn-danger btn-sm w-100" href="two-way-binding-demo">
+                                    View Demo →
+                                </NavLink>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Reference Table -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h2 class="h4 mb-0">Quick Reference Table</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Pattern</th>
+                            <th>Best For</th>
+                            <th>Communication</th>
+                            <th>Common Use Cases</th>
+                            <th>Demo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Parent-Child</strong></td>
+                            <td>Direct parent-child relationships</td>
+                            <td><code>[Parameter]</code> + <code>EventCallback</code></td>
+                            <td>Form inputs, buttons, cards</td>
+                            <td><NavLink href="parent-child-demo">View</NavLink></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cascading Values</strong></td>
+                            <td>App-wide shared data</td>
+                            <td><code>&lt;CascadingValue&gt;</code> + <code>[CascadingParameter]</code></td>
+                            <td>Theme, auth, user context</td>
+                            <td><NavLink href="cascading-demo">View</NavLink></td>
+                        </tr>
+                        <tr>
+                            <td><strong>RenderFragment</strong></td>
+                            <td>Reusable layout components</td>
+                            <td><code>RenderFragment</code> parameters</td>
+                            <td>Modals, tabs, cards, layouts</td>
+                            <td><NavLink href="renderfragment-demo">View</NavLink></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Component Ref</strong></td>
+                            <td>Imperative control</td>
+                            <td><code>@@ref</code> + public methods</td>
+                            <td>Form validation, focus, reset</td>
+                            <td><NavLink href="component-ref-demo">View</NavLink></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Two-Way Binding</strong></td>
+                            <td>Synchronized values</td>
+                            <td><code>@@bind-Value</code> convention</td>
+                            <td>Search boxes, filters, forms</td>
+                            <td><NavLink href="two-way-binding-demo">View</NavLink></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Why These Patterns Matter -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h2 class="h4 mb-0">Why Component Patterns Matter</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h3 class="display-4">♻️</h3>
+                        <h5>Reusability</h5>
+                        <p class="small">Build components once, use everywhere</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h3 class="display-4">🔧</h3>
+                        <h5>Maintainability</h5>
+                        <p class="small">Easier to test and modify isolated components</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h3 class="display-4">📦</h3>
+                        <h5>Composition</h5>
+                        <p class="small">Build complex UIs from simple building blocks</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h3 class="display-4">🎯</h3>
+                        <h5>Separation of Concerns</h5>
+                        <p class="small">Each component handles its own logic</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real World Examples -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h2 class="h4 mb-0">Real-World Applications</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Form Components</h5>
+                    <ul>
+                        <li><code>&lt;CustomInput&gt;</code> - Text inputs with validation</li>
+                        <li><code>&lt;DatePicker&gt;</code> - Date selection</li>
+                        <li><code>&lt;Dropdown&gt;</code> - Select lists</li>
+                        <li><code>&lt;FileUpload&gt;</code> - File uploads</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Layout Components</h5>
+                    <ul>
+                        <li><code>&lt;Modal&gt;</code> - Dialog boxes</li>
+                        <li><code>&lt;Sidebar&gt;</code> - Navigation panels</li>
+                        <li><code>&lt;Tabs&gt;</code> - Tabbed interfaces</li>
+                        <li><code>&lt;Card&gt;</code> - Content containers</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Data Display</h5>
+                    <ul>
+                        <li><code>&lt;DataGrid&gt;</code> - Tables with sorting/filtering</li>
+                        <li><code>&lt;Chart&gt;</code> - Data visualization</li>
+                        <li><code>&lt;ProductCard&gt;</code> - Product displays</li>
+                        <li><code>&lt;UserProfile&gt;</code> - User information</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Navigation</h5>
+                    <ul>
+                        <li><code>&lt;NavMenu&gt;</code> - Your current menu!</li>
+                        <li><code>&lt;Breadcrumb&gt;</code> - Navigation trail</li>
+                        <li><code>&lt;Pagination&gt;</code> - Page navigation</li>
+                        <li><code>&lt;SidebarMenu&gt;</code> - Collapsible menus</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Getting Started -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h2 class="h4 mb-0">Getting Started</h2>
+        </div>
+        <div class="card-body">
+            <p class="lead">Ready to explore? Click through each demo to see the patterns in action!</p>
+            <div class="d-flex flex-wrap gap-2">
+                <NavLink class="btn btn-primary" href="parent-child-demo">Parent-Child Demo</NavLink>
+                <NavLink class="btn btn-success" href="cascading-demo">Cascading Values</NavLink>
+                <NavLink class="btn btn-info" href="renderfragment-demo">RenderFragment</NavLink>
+                <NavLink class="btn btn-warning" href="component-ref-demo">Component Reference</NavLink>
+                <NavLink class="btn btn-danger" href="two-way-binding-demo">Two-Way Binding</NavLink>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .pattern-section {
+        border-left: 4px solid #0d6efd;
+        padding-left: 1rem;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+</style>
+
+@code {
+    
+}

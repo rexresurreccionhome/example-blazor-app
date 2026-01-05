@@ -1,0 +1,63 @@
+@page "/renderfragment-demo"
+@rendermode InteractiveServer
+
+<PageTitle>RenderFragment Demo</PageTitle>
+
+<h1>RenderFragment Pattern (Content Projection)</h1>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        @message
+        <button type="button" class="btn-close" @onclick="@(() => message = "")"></button>
+    </div>
+}
+
+<!-- Using the reusable card with different content -->
+<CustomCard Title="User Profile">
+    <p>Name: Jane Smith</p>
+    <p>Email: jane@example.com</p>
+    <button class="btn btn-sm btn-primary" @onclick="EditProfile">Edit Profile</button>
+</CustomCard>
+
+<CustomCard Title="Statistics">
+    <ul>
+        <li>Total Users: 1,234</li>
+        <li>Active Sessions: 56</li>
+        <li>Revenue: $12,345</li>
+    </ul>
+</CustomCard>
+
+<!-- Advanced: Named RenderFragments -->
+<AdvancedCard>
+    <Header>
+        <h4 class="text-primary">Custom Header</h4>
+    </Header>
+    <Body>
+        <p>This is the body content.</p>
+        <p class="text-muted">You can put any content here, including forms, images, or other components.</p>
+    </Body>
+    <Footer>
+        <button class="btn btn-success" @onclick="SaveData">Save</button>
+        <button class="btn btn-secondary" @onclick="CancelAction">Cancel</button>
+    </Footer>
+</AdvancedCard>
+
+@code {
+    private string message = "";
+
+    private void EditProfile()
+    {
+        message = "Edit Profile clicked! This demonstrates that content injected via RenderFragment can have full interactivity.";
+    }
+
+    private void SaveData()
+    {
+        message = "Save clicked! Data would be saved here.";
+    }
+
+    private void CancelAction()
+    {
+        message = "Cancel clicked! Action was cancelled.";
+    }
+}

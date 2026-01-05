@@ -1,0 +1,51 @@
+@page "/cascading-demo"
+@rendermode InteractiveServer
+
+<PageTitle>Cascading Values Demo</PageTitle>
+
+<h1>Cascading Values Pattern</h1>
+
+<div class="alert alert-info">
+    <strong>Theme:</strong> @currentTheme
+</div>
+
+<!-- CascadingValue makes data available to ALL descendants
+
+`CascadingValue` is a built-in Blazor component that comes with ASP.NET Core. You can find it in:
+
+    **Namespace:** `Microsoft.AspNetCore.Components`
+
+    **Assembly:** `Microsoft.AspNetCore.Components.dll`
+
+    It's automatically available in Blazor applications without needing additional imports. You can use it directly in your Razor components as you're already doing in your code.
+
+    For documentation and examples, check the official Microsoft docs at:
+    - [ASP.NET Core Blazor cascading values and parameters](https://docs.microsoft.com/en-us/aspnet/core/blazor/components/cascading-values-and-parameters)
+
+    `CascadingValue` makes data available to all descendant components in the component tree.
+-->
+
+<CascadingValue Value="@currentTheme" Name="Theme">
+    <CascadingValue Value="@currentUser">
+        <GrandchildComponent />
+        <AnotherGrandchild />
+    </CascadingValue>
+</CascadingValue>
+
+<button class="btn btn-primary mt-3" @onclick="ToggleTheme">Toggle Theme</button>
+
+@code {
+    private string currentTheme = "Dark";
+    private UserInfo currentUser = new UserInfo { Name = "John Doe", Role = "Admin" };
+
+    private void ToggleTheme()
+    {
+        currentTheme = currentTheme == "Dark" ? "Light" : "Dark";
+    }
+
+    public class UserInfo
+    {
+        public string Name { get; set; } = "";
+        public string Role { get; set; } = "";
+    }
+}

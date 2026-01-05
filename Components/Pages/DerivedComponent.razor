@@ -1,0 +1,47 @@
+@page "/protected-demo"
+@inherits BaseComponent
+@rendermode InteractiveServer
+
+<PageTitle>Protected Access Modifier Demo</PageTitle>
+
+<h1>Protected Access Modifier Example</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h3>Derived Component</h3>
+        
+        <p><strong>Using protected field from base:</strong> @baseMessage</p>
+        
+        <p><strong>Using protected method from base:</strong> @GetFormattedTime()</p>
+        
+        <p><strong>Overridden virtual method:</strong> @GetWelcomeMessage()</p>
+        
+        <p><strong>Custom message:</strong> @customMessage</p>
+        
+        <button class="btn btn-primary" @onclick="UpdateMessage">Update Time</button>
+    </div>
+</div>
+
+@code {
+    private string customMessage = "";
+
+    // Override the protected lifecycle method from base
+    protected override void OnInitialized()
+    {
+        base.OnInitialized(); // Call base implementation
+        Console.WriteLine("DerivedComponent initialized");
+        customMessage = $"Initialized at {GetFormattedTime()}"; // Using protected method
+    }
+
+    // Override the protected virtual method from base
+    protected override string GetWelcomeMessage()
+    {
+        return "Welcome from Derived Component - This overrides the base!";
+    }
+
+    private void UpdateMessage()
+    {
+        // Access protected members from base component
+        customMessage = $"{baseMessage} - Updated at {GetFormattedTime()}";
+    }
+}

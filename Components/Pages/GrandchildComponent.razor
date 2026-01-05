@@ -1,0 +1,17 @@
+<div class="card mb-2">
+    <div class="card-body">
+        <h5>Grandchild Component</h5>
+        <p>Theme from ancestor: <strong>@Theme</strong></p>
+        <p>User: <strong>@User?.Name</strong> (@User?.Role)</p>
+    </div>
+</div>
+
+@code {
+    // Receives cascading value by name
+    [CascadingParameter(Name = "Theme")]
+    public string? Theme { get; set; }
+
+    // Receives cascading value by type
+    [CascadingParameter]
+    public CascadingDemo.UserInfo? User { get; set; }
+}

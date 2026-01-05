@@ -1,0 +1,269 @@
+@page "/faq"
+
+<PageTitle>Blazor FAQ</PageTitle>
+
+<h1>Blazor FAQ</h1>
+
+<div class="faq-container">
+    <div class="faq-item">
+        <h3>How are pages routed in Blazor?</h3>
+        <p>Blazor routing works through:</p>
+        <ul>
+            <li><strong>@@page directive</strong> - Each page component declares its route (e.g., <code>@@page "/counter"</code>)</li>
+            <li><strong>Router component</strong> - In <code>Routes.razor</code>, scans assemblies for components with <code>@@page</code> and matches URLs</li>
+            <li><strong>RouteView</strong> - Wraps matched pages with a layout like <code>MainLayout</code></li>
+            <li><strong>NavLink components</strong> - Provide navigation with automatic active state styling</li>
+        </ul>
+        <p>The entire system uses client-side routing with no server round-trips.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>How is NavMenu being called?</h3>
+        <p>The <code>NavMenu</code> component is called in <code>MainLayout.razor</code>:</p>
+        <pre><code>&lt;div class="sidebar"&gt;
+    &lt;NavMenu /&gt;
+&lt;/div&gt;</code></pre>
+        <p>When a page is rendered, the <code>RouteView</code> wraps it with <code>MainLayout</code>, which includes the <code>NavMenu</code> in the sidebar and <code>@@Body</code> for the page content.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What are Razor CSS files?</h3>
+        <p>Blazor uses <strong>CSS Isolation</strong> (Scoped CSS) with <code>.razor.css</code> files:</p>
+        <ul>
+            <li><strong>Naming Convention</strong> - <code>NavMenu.razor.css</code> applies only to <code>NavMenu.razor</code></li>
+            <li><strong>Build-Time Processing</strong> - Generates unique scope identifiers and rewrites CSS selectors</li>
+            <li><strong>Bundling</strong> - All scoped CSS is bundled into one file automatically included in your app</li>
+            <li><strong>::deep selector</strong> - Allows styling child components or dynamically generated content</li>
+        </ul>
+        <p>This keeps styles modular and prevents conflicts between components.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Where does _framework/blazor.web.js come from?</h3>
+        <p>The <code>_framework/blazor.web.js</code> file is automatically generated and served by the Blazor framework at runtime. It's provided through ASP.NET Core middleware from embedded resources in Blazor NuGet packages.</p>
+        <p>This script initializes the Blazor application, boots the .NET runtime, handles component rendering, manages routing, and provides JavaScript interop.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>How do you submit forms in Blazor?</h3>
+        <p>Use the <code>&lt;EditForm&gt;</code> component with event handlers:</p>
+        <pre><code>&lt;EditForm Model="@@model" OnValidSubmit="@@HandleSubmit"&gt;
+    &lt;DataAnnotationsValidator /&gt;
+    &lt;ValidationSummary /&gt;
+    
+    &lt;InputText @@bind-Value="model.Name" /&gt;
+    &lt;InputNumber @@bind-Value="model.Age" /&gt;
+    
+    &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/EditForm&gt;
+
+@@code {
+    private PersonModel model = new();
+    
+    private void HandleSubmit()
+    {
+        // Process form data
+    }
+}</code></pre>
+        <p>Built-in input components include: <code>InputText</code>, <code>InputNumber</code>, <code>InputDate</code>, <code>InputCheckbox</code>, <code>InputSelect</code>, and <code>InputTextArea</code>.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What are Razor directives?</h3>
+        <p>Razor directives are special keywords that provide instructions to the Razor compiler:</p>
+        <ul>
+            <li><code>@@page</code> - Defines the route</li>
+            <li><code>@@rendermode</code> - Specifies rendering mode</li>
+            <li><code>@@code</code> - Contains C# code</li>
+            <li><code>@@inject</code> - Dependency injection</li>
+            <li><code>@@using</code> - Import namespaces</li>
+            <li><code>@@inherits</code> - Specify base class</li>
+            <li><code>@@implements</code> - Implement interface</li>
+            <li><code>@@attribute</code> - Add attributes to generated class</li>
+        </ul>
+    </div>
+
+    <div class="faq-item">
+        <h3>What does _Imports.razor do?</h3>
+        <p>The <code>_Imports.razor</code> file contains global <code>@@using</code> directives that apply to all Razor components in that folder and subfolders. It's automatically processed at build time.</p>
+        <p><strong>Use it for:</strong> Namespaces used in multiple components, shared components, common libraries</p>
+        <p><strong>Don't use it for:</strong> Namespaces only needed in 1-2 specific components</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Does Blazor run on frontend and server?</h3>
+        <p>Yes! Blazor supports multiple hosting models:</p>
+        <ul>
+            <li><strong>Blazor Server</strong> - Runs on server, uses SignalR for UI updates</li>
+            <li><strong>Blazor WebAssembly</strong> - Runs in browser, downloads .NET runtime</li>
+            <li><strong>Blazor Web App (Hybrid)</strong> - Can switch between server and client per-component</li>
+        </ul>
+        <p>Control where components run using <code>@@rendermode</code>:</p>
+        <ul>
+            <li><code>InteractiveServer</code> - Runs on server</li>
+            <li><code>InteractiveWebAssembly</code> - Runs in browser</li>
+            <li><code>InteractiveAuto</code> - Server first, then switches to WASM</li>
+        </ul>
+    </div>
+
+    <div class="faq-item">
+        <h3>What does @@attribute do?</h3>
+        <p>The <code>@@attribute</code> directive applies C# attributes to the generated component class. For example:</p>
+        <pre><code>@@attribute [StreamRendering]</code></pre>
+        <p><strong>StreamRendering</strong> enables progressive rendering - the server sends static HTML immediately, then streams updated content when async operations complete, providing better user experience.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What is [CascadingParameter]?</h3>
+        <p>The <code>[CascadingParameter]</code> attribute receives a value from an ancestor component without explicitly passing it through every level:</p>
+        <pre><code>[CascadingParameter]
+private HttpContext? HttpContext { get; set; }</code></pre>
+        <p>Common uses include authentication state, theme settings, current user information, or any value needed by multiple nested components.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What is @@onclick?</h3>
+        <p>The <code>@@onclick</code> directive binds a C# method to an HTML element's click event:</p>
+        <pre><code>&lt;button @@onclick="IncrementCount"&gt;Click me&lt;/button&gt;</code></pre>
+        <p>Other event directives include: <code>@@onchange</code>, <code>@@oninput</code>, <code>@@onsubmit</code>, <code>@@onmouseover</code>, <code>@@onfocus</code>, <code>@@onkeydown</code>.</p>
+        <p>Async methods are also supported. No JavaScript required - everything is C#!</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>How does @@code work?</h3>
+        <p>The <code>@@code</code> block contains the C# logic for your component - variables, methods, and lifecycle hooks:</p>
+        <pre><code>@@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}</code></pre>
+        <p>The code block is compiled into a C# class. Variables referenced in markup (like <code>@@currentCount</code>) trigger automatic re-rendering when they change.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Do I still need React or Angular with Blazor?</h3>
+        <p>No, Blazor with Razor components is a complete UI framework that replaces React or Angular. Using them together would create unnecessary complexity and conflicts since they all handle component lifecycle, data binding, and app structure.</p>
+        <p><strong>What Blazor provides:</strong></p>
+        <ul>
+            <li>Component-based architecture</li>
+            <li>State management and data binding</li>
+            <li>Routing and navigation</li>
+            <li>Form handling and validation</li>
+        </ul>
+    </div>
+
+    <div class="faq-item">
+        <h3>What JavaScript libraries work well with Blazor?</h3>
+        <p>While Blazor handles UI components, you can use lightweight JavaScript libraries for specific features:</p>
+        
+        <p><strong>UI & Styling:</strong></p>
+        <ul>
+            <li><strong>Bootstrap</strong> - CSS framework (already in this project)</li>
+            <li><strong>Tailwind CSS</strong> - Utility-first CSS</li>
+            <li><strong>MudBlazor / Radzen</strong> - Native Blazor component libraries (no JS)</li>
+        </ul>
+
+        <p><strong>Visualization & Interactivity:</strong></p>
+        <ul>
+            <li><strong>Chart.js / ApexCharts</strong> - Data visualization</li>
+            <li><strong>Leaflet / Mapbox</strong> - Interactive maps</li>
+            <li><strong>GSAP</strong> - Advanced animations</li>
+        </ul>
+
+        <p><strong>Editors & Inputs:</strong></p>
+        <ul>
+            <li><strong>Quill / TinyMCE</strong> - Rich text editors</li>
+            <li><strong>Select2 / Choices.js</strong> - Advanced dropdowns</li>
+            <li><strong>Flatpickr</strong> - Date/time pickers</li>
+        </ul>
+
+        <p><strong>Real-time & Communication:</strong></p>
+        <ul>
+            <li><strong>SignalR</strong> - Real-time communication (built into ASP.NET)</li>
+        </ul>
+
+        <p>The ideal pattern: Use Blazor for components and state management, then add small JavaScript libraries via JS interop for browser APIs or third-party integrations that Blazor doesn't natively support.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What is JavaScript Interop (JS Interop)?</h3>
+        <p>JavaScript Interop is the mechanism that allows C# code in Blazor to call JavaScript functions, and JavaScript to call .NET methods. This enables access to browser APIs and third-party JavaScript libraries from your Blazor components.</p>
+        
+        <p><strong>C# calling JavaScript:</strong></p>
+        <pre><code>@@inject IJSRuntime JS
+
+private async Task CallJavaScript()
+{
+    await JS.InvokeVoidAsync("alert", "Hello from C#!");
+    var result = await JS.InvokeAsync&lt;string&gt;("localStorage.getItem", "key");
+}</code></pre>
+
+        <p><strong>JavaScript calling C#:</strong></p>
+        <pre><code>[JSInvokable]
+public static Task&lt;string&gt; GetDataFromDotNet()
+{
+    return Task.FromResult("Data from .NET");
+}</code></pre>
+
+        <p><strong>Common use cases:</strong></p>
+        <ul>
+            <li><strong>Browser APIs</strong> - localStorage, sessionStorage, cookies (like <code>storage.js</code> and <code>cookies.js</code> in this project)</li>
+            <li><strong>Third-party libraries</strong> - Chart.js, Leaflet maps, date pickers, rich text editors</li>
+            <li><strong>DOM manipulation</strong> - Direct access to elements when needed</li>
+            <li><strong>Browser features</strong> - File downloads, clipboard access, geolocation, notifications</li>
+        </ul>
+
+        <p>Best practice: Write minimal JavaScript for browser-specific features, keep all UI logic in C#/Blazor components.</p>
+    </div>
+</div>
+
+<style>
+    .faq-container {
+        max-width: 900px;
+    }
+
+    .faq-item {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+
+    .faq-item h3 {
+        color: #5139a3;
+        margin-bottom: 0.5rem;
+    }
+
+    .faq-item pre {
+        background-color: #f5f5f5;
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+    }
+
+    .faq-item code {
+        background-color: #f5f5f5;
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+    }
+
+    .faq-item pre code {
+        background-color: transparent;
+        padding: 0;
+    }
+
+    .faq-item ul {
+        margin-left: 1.5rem;
+    }
+
+    .faq-item li {
+        margin-bottom: 0.5rem;
+    }
+</style>
